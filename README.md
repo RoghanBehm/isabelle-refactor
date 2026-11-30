@@ -3,7 +3,7 @@
 A plugin for Isabelle/jEdit that adds refactoring actions to the editor.
 
 **Currently implemented:**
-- Rename a constant, fact, locale, class or type across theory files
+- Rename a constant, fact, locale, class or type across theory files (requires a ROOT file)
 - Promote a `have` block to a top-level lemma
 - Generalise two lemmas into one (anti-unification)
 - Move lemmas to the weakest locale in which they hold
@@ -11,7 +11,7 @@ A plugin for Isabelle/jEdit that adds refactoring actions to the editor.
 
 ## Prerequisites
 
-- Isabelle (tested on Isabelle2025-2), with `isabelle` on your `PATH`
+- Isabelle2026, with `isabelle` on your `PATH`
 - jEdit (bundled with Isabelle)
 
 ## Repository layout

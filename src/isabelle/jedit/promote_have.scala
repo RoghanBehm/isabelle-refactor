@@ -309,7 +309,7 @@ object Promote_Have {
     val text_area = view.getTextArea
     var delivered = false
     lazy val query: Query_Operation =
-      new Query_Operation(PIDE.editor, view, operation,
+      new Query_Operation(JEdit_Editor, JEdit_Editor.Context(view), operation,
         (status: Query_Operation.Status) =>
           if (status == Query_Operation.Status.finished)
             GUI_Thread.later { text_area.setCaretPosition(restore_caret) },
@@ -393,7 +393,7 @@ object Promote_Have {
           case (acc, Text.Info(_, XML.Elem(markup, _))) =>
             val ref_serial =
               Properties.get(markup.properties, "ref").flatMap(Value.Long.unapply)
-            Markup.Entity.unapply(markup) match {
+            Markup.Entity.unapply(markup).map(e => (e.kind, e.name)) match {
               case Some(("fact", name))
                   if name.startsWith("local.") &&
                     ref_serial.exists(s => !defined_inside.contains(s)) =>
@@ -421,7 +421,7 @@ object Promote_Have {
         _ => {
           case (acc, Text.Info(r, XML.Elem(markup, _))) =>
             val is_reference = markup.properties.exists(_._1 == "ref")
-            Markup.Entity.unapply(markup) match {
+            Markup.Entity.unapply(markup).map(e => (e.kind, e.name)) match {
               case Some(("fact", name)) if is_reference =>
                 Some((name.stripPrefix("local."), source.substring(r.start, r.stop)) :: acc)
               case _ => None

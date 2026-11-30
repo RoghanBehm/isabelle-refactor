@@ -19,9 +19,9 @@ object Locale_Block {
     MarkupUtils.collect_markup(
       snapshot, Rendering.entity_elements,
       (r, m) =>
-        if (Markup.Entity.unapply(m).exists { case (kind, name) =>
-              kind == "locale" && name_matches(target, name)
-            } && m.properties.exists(_._1 == "def"))
+        if (Markup.Entity.unapply(m).exists(entry =>
+              entry.kind == "locale" && name_matches(target, entry.name)
+            ) && m.properties.exists(_._1 == "def"))
           Some(r.start)
         else None
     ).headOption

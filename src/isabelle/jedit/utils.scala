@@ -56,7 +56,7 @@ object MarkupUtils {
   ): List[(Long, Text.Range)] =
     collect_markup(snapshot, Rendering.entity_elements,
       (r, m) =>
-      if (Markup.Entity.unapply(m).exists(_._1 == "fact"))
+      if (Markup.Entity.unapply(m).exists(_.kind == "fact"))
         m.properties.collectFirst { case ("ref", v) => v }
         .flatMap(Value.Long.unapply).map(_ -> r)
       else None,
@@ -68,7 +68,7 @@ object MarkupUtils {
   def find_fact_defs(snapshot: Document.Snapshot, range: Text.Range): List[(Long, Text.Range)] =
     collect_markup(snapshot, Rendering.entity_elements,
       (r, m) =>
-      if (Markup.Entity.unapply(m).exists(_._1 == "fact"))
+      if (Markup.Entity.unapply(m).exists(_.kind == "fact"))
         m.properties.collectFirst { case ("def", v) => v }
         .flatMap(Value.Long.unapply).map(_ -> r)
       else None,
@@ -167,7 +167,7 @@ object SessionUtils {
       extra_dirs: List[isabelle.Path]
   )
   def resolve_project(current_file: String): ProjectInfo = {
-    val options = PIDE.options.value
+    val options = PIDE.options
     val dir = new JFile(current_file).getParent
     val extra_dirs = find_session_dir(new JFile(dir)).toList
     val sessions =
@@ -210,8 +210,8 @@ object CommandUtils {
   def qed_end(snapshot: Document.Snapshot, goal_start: Text.Offset): Option[Text.Offset] = {
     val kw = snapshot.node.syntax.map(_.keywords)   
     def delta(name: String): Int = kw.flatMap(_.kinds.get(name)) match {
-      case Some(k) if Keyword.theory_goal(k) || Keyword.proof_goal(k) || Keyword.proof_open(k)  =>  1
-      case Some(k) if Keyword.qed(k) || Keyword.qed_global(k) || Keyword.proof_close(k)         => -1
+      case Some(k) if Keyword.theory_goal_kinds(k) || Keyword.proof_goal_kinds(k) || Keyword.proof_open_kinds(k)  =>  1
+      case Some(k) if Keyword.qed_kinds(k) || Keyword.qed_global_kinds(k) || Keyword.proof_close_kinds(k)         => -1
       case _ => 0
     }
     val it = proper_commands(snapshot, Text.Range(goal_start, snapshot.node.source.length))

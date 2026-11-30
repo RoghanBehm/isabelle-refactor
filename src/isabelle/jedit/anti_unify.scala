@@ -23,8 +23,8 @@ object Anti_Unify {
           else CommandUtils.head_name(cmd).map { n =>
             val stmt_end = start + cmd.length
             val prf = cmds.drop(i + 1)
-              .takeWhile { case (c, _) => !Keyword.theory(kind(c)) }
-              .reverse.dropWhile { case (c, _) => !Keyword.proof(kind(c)) }.reverse
+              .takeWhile { case (c, _) => !Keyword.theory_kinds(kind(c)) }
+              .reverse.dropWhile { case (c, _) => !Keyword.proof_kinds(kind(c)) }.reverse
             val prf_range = (prf.headOption, prf.lastOption) match {
               case (Some((_, s0)), Some((c1, s1))) => Text.Range(s0, s1 + c1.length)
               case _ => Text.Range(stmt_end, stmt_end)
@@ -48,7 +48,7 @@ object Anti_Unify {
             .getOrElse(text_area.getCaretPosition)
         text_area.setCaretPosition(ctx_off)
 
-        val q = new Query_Operation(PIDE.editor, view, "anti_unify",
+        val q = new Query_Operation(JEdit_Editor, JEdit_Editor.Context(view), "anti_unify",
           (st: Query_Operation.Status) =>
             if (st == Query_Operation.Status.finished)
               GUI_Thread.later { text_area.setCaretPosition(saved) },

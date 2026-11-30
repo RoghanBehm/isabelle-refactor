@@ -148,7 +148,7 @@ object Weaken_Locale {
         }
 
         val name = MarkupUtils.collect_markup(snapshot, Rendering.entity_elements,
-          (_, m) => if (Markup.Entity.unapply(m).exists(_._1 == "fact"))
+          (_, m) => if (Markup.Entity.unapply(m).exists(_.kind == "fact"))
                       m.properties.collectFirst { case ("name", v) => v } else None,
           Some(goal_range)).headOption.getOrElse("")
 
@@ -189,7 +189,7 @@ object Weaken_Locale {
       // (name, target, abstracted tokens, qualifier, movable, msg)
       var results: List[(String, String, List[String], String, String, String)] = Nil
 
-      val q = new Query_Operation(PIDE.editor, view, "weakest_locale",
+      val q = new Query_Operation(JEdit_Editor, JEdit_Editor.Context(view), "weakest_locale",
                                   (st: Query_Operation.Status) =>
         if (st == Query_Operation.Status.finished) GUI_Thread.later {
           text_area.setCaretPosition(original_caret)

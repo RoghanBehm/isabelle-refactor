@@ -1,6 +1,6 @@
 package isabelle.jedit
 
-import isabelle.{Document, GUI_Thread, Headless, Rendering, Sessions, Text, XML}
+import isabelle.{Document, GUI_Thread, Headless, Logger, Rendering, Sessions, Text, XML}
 import javax.swing.JOptionPane
 import scala.concurrent.{Promise, Await}
 import scala.concurrent.duration.Duration
@@ -79,13 +79,13 @@ object Headless_Handler {
   private def start_fresh(current_file: String, progress: isabelle.Progress): State = {
     // Create a fresh headless sessionn
     val p = SessionUtils.resolve_project(current_file)
-    val options = PIDE.options.value
+    val options = PIDE.options
     val bg = Sessions.background(
       options,
       session = p.parent,
       dirs = JEdit_Session.session_dirs ::: p.extra_dirs
     )
-    val resources = Headless.Resources(options, bg)
+    val resources = Headless.Resources(options, bg, Logger.none)
     val session = resources.start_session(progress = progress)
     val id = isabelle.UUID.random()
 
@@ -96,7 +96,7 @@ object Headless_Handler {
         thy
       ) -> isabelle.Position.none
     )
-    val deps = resources.dependencies(import_names, progress = progress).check_errors
+    val deps = resources.dependencies(session.conditions, import_names, progress = progress).check_errors
     val theory_nodes = deps.theories
     val dep_files = deps.loaded_files
 

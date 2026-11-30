@@ -40,7 +40,7 @@ object Rename {
 
     def apply(snapshot: Document.Snapshot, id: Long, symbol_offset: Int): Option[Def_Key] =
       cache.getOrElseUpdate(id,
-                            for ((node, cmd) <- snapshot.find_command(id); start <- node.command_start(cmd))
+                            for (cmd <- snapshot.get_command(id); start <- snapshot.command_start(cmd))
                             yield (cmd.node_name.node, start, cmd)
       ).map { case (node, start, cmd) => Def_Key(node, start + cmd.chunk.decode(symbol_offset)) }
   }
@@ -126,7 +126,7 @@ object Rename {
     for {
       doc_view <- Document_View.get(text_area)
       snapshot = Document_View.rendering(doc_view).snapshot
-      caret = JEdit_Lib.caret_range(text_area)
+      caret = JEdit_Lib.point_range(text_area.getBuffer, text_area.getCaretPosition)
       source = snapshot.node.source
       occ <- entity_occs(snapshot, new Def_Resolver, Some(caret))
         .filter(o => alias_group.contains(o.kind) && o.range.contains(caret.start))
