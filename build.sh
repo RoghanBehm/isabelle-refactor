@@ -2,7 +2,7 @@
 set -e
 
 ISABELLE="${ISABELLE:-isabelle}"
-echo "Building for $("$ISABELLE" getenv -b ISABELLE_IDENTIFIER)"
+echo "Building for $("$ISABELLE" getenv -b ISABELLE_IDENTIFIER) (* This should be Isabelle2026 *)"
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 cd "$REPO"
