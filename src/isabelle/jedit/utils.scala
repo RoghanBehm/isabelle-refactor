@@ -168,13 +168,15 @@ object SessionUtils {
   )
   def resolve_project(current_file: String): ProjectInfo = {
     val options = PIDE.options.value
-    val dir = new JFile(current_file).getParent
-    val extra_dirs = find_session_dir(new JFile(dir)).toList
+    val dir = new JFile(current_file).getParentFile.getCanonicalFile
+    val session_dir = find_session_dir(dir).getOrElse(
+      isabelle.error("No ROOT or ROOTS file in " + dir + " or any directory above it"))
+    val extra_dirs = List(session_dir)
     val sessions =
       JEdit_Session.sessions_structure(dirs = JEdit_Session.session_dirs ::: extra_dirs)
-    val project_session = sessions.session_directories
-      .get(new JFile(dir).getCanonicalFile)
-      .getOrElse(JEdit_Session.logic_name(options))
+    val project_session = sessions.session_directories.getOrElse(dir,
+      isabelle.error("No session in " + session_dir.implode + " has " + dir +
+        " as its directory (see the session's \"in\" and \"directories\" in ROOT)"))
     val info = sessions(project_session)
     val parent = info.parent.getOrElse(JEdit_Session.logic_name(options))
     val theory_short_names = info.theories.flatMap(_._2.map(_._1))
